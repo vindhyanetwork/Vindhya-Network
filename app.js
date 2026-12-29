@@ -39,13 +39,13 @@ async function profileFor(user){
   $("verifiedChip").style.background=profile?.verified ? "#163b35" : "#342918";
   $("adminNav").hidden=true; // Admin privileges must be granted by a trusted backend, never by client data.
 }
-function enterApp(user){ $("loginView").hidden=true; $("appView").hidden=false; showPage("dashboard"); profileFor(user); }
+function enterApp(user){ document.body.classList.add("authenticated"); $("loginView").style.setProperty("display","none","important"); $("loginView").hidden=true; $("appView").hidden=false; $("appView").style.removeProperty("display"); showPage("dashboard"); profileFor(user); }
 
 if (!configured) {
   showError("Firebase config अभी जोड़ा नहीं गया है। firebase-config.js में Console का Web App config डालें।");
   ["emailLogin","emailSignup","googleLogin"].forEach(id=>$(id).addEventListener("click",()=>showError("पहले firebase-config.js में Firebase Web App config जोड़ें।")));
 } else {
-  onAuthStateChanged(auth,user=>{ if(user) enterApp(user); else { $("loginView").hidden=false; $("appView").hidden=true; }});
+  onAuthStateChanged(auth,user=>{ if(user) enterApp(user); else { document.body.classList.remove("authenticated"); $("loginView").hidden=false; $("loginView").style.removeProperty("display"); $("appView").hidden=true; $("appView").style.setProperty("display","none","important"); }});
   $("emailLogin").addEventListener("click",async()=>{try{showError("");await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(e){showError(e.message);}});
   $("emailSignup").addEventListener("click",async()=>{try{showError("");await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(e){showError(e.message);}});
   $("googleLogin").addEventListener("click",async()=>{try{showError("");await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){showError(e.message);}});
