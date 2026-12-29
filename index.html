@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Vindhya Network</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-mark">V</div><div><b>Vindhya</b><small>NETWORK</small></div></div>
+      <nav>
+        <a class="active" href="#dashboard" data-page="dashboard">▦ <span>Dashboard</span></a>
+        <a href="#team" data-page="team">♧ <span>My Network</span></a>
+        <a href="#gifts" data-page="gifts">✦ <span>Gift Activity</span></a>
+        <a href="#profile" data-page="profile">◉ <span>My Profile</span></a>
+        <a href="#admin" data-page="admin" id="adminNav" hidden>⚙ <span>Admin Panel</span></a>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Secure workspace</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+        <div><div class="eyebrow">MEMBER PORTAL</div><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="top-actions"><span class="online-pill">● Ready</span><button class="avatar" id="avatarBtn">VN</button></div>
+      </header>
+
+      <section id="loginView" class="login-wrap">
+        <div class="login-card">
+          <div class="brand large"><div class="brand-mark">V</div><div><b>Vindhya Network</b><small>Connect • Grow • Engage</small></div></div>
+          <h2>Welcome to your network</h2>
+          <p class="muted">Email या Google Account से सुरक्षित लॉगिन करें।</p>
+          <label>Email address<input id="email" type="email" placeholder="you@example.com" autocomplete="email"></label>
+          <label>Password<input id="password" type="password" placeholder="Password" autocomplete="current-password"></label>
+          <div class="button-row"><button class="primary" id="emailLogin">Login</button><button class="secondary" id="emailSignup">Create account</button></div>
+          <div class="or"><span>OR</span></div>
+          <button class="google-btn" id="googleLogin"><b>G</b> Continue with Google</button>
+          <p class="tiny muted">लॉगिन सक्षम करने के लिए अपनी Firebase Web Configuration जोड़ें।</p>
+          <p class="error" id="authError" role="alert"></p>
+        </div>
+      </section>
+
+      <section id="appView" hidden>
+        <div class="welcome-row"><div><div class="eyebrow">YOUR OVERVIEW</div><h2>नमस्ते, <span id="userName">Member</span> 👋</h2><p class="muted">आपके नेटवर्क की गतिविधि यहाँ दिखाई देगी।</p></div><div class="verified-chip" id="verifiedChip">● Unverified</div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon purple">♧</span><small>Direct Sponsors</small><strong id="directCount">0</strong><em>आपके सीधे रेफरल</em></article>
+          <article class="stat-card"><span class="stat-icon blue">⌘</span><small>Team Members</small><strong id="teamCount">0</strong><em>आपके नेटवर्क में</em></article>
+          <article class="stat-card"><span class="stat-icon gold">✦</span><small>Gift Activity</small><strong id="giftCount">0</strong><em>गैर-नकद गतिविधि रिकॉर्ड</em></article>
+          <article class="stat-card"><span class="stat-icon green">✓</span><small>Verified Members</small><strong id="verifiedCount">0</strong><em>प्रोफाइल स्थिति</em></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><h3>My Sponsor Details</h3><p class="muted">आपकी रेफरल पहचान</p></div><span class="tag">MEMBER</span></div>
+            <div class="detail-line"><span>Your User ID</span><b id="memberId">Pending</b></div>
+            <div class="detail-line"><span>Sponsor ID</span><b id="sponsorId">Not assigned</b></div>
+            <div class="detail-line"><span>Account status</span><b id="accountStatus">Registered</b></div>
+            <button class="secondary full" id="copyReferral">Copy referral details</button>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Binary Overview</h3><p class="muted">Network placement view</p></div><span class="tag">2 × 2</span></div>
+            <div class="binary-preview">
+              <div class="tree-node root-node">YOU</div><div class="tree-branches"><div class="tree-node">LEFT<br><small>Open slot</small></div><div class="tree-node">RIGHT<br><small>Open slot</small></div></div>
+            </div>
+            <p class="tiny muted">यह केवल नेटवर्क संरचना का दृश्य है। किसी भर्ती या verification के आधार पर भुगतान/कमीशन नहीं बनता।</p>
+          </article>
+        </div>
+        <article class="panel notice-panel"><b>Important</b><p>इस starter version में भुगतान, withdrawal और recruitment-based rewards शामिल नहीं हैं। Gift Activity केवल गैर-हस्तांतरणीय, गैर-निकासी योग्य रिकॉर्ड के रूप में जोड़ी जा सकती है।</p></article>
+      </section>
+
+      <section id="teamView" hidden class="panel page-panel"><h2>My Network</h2><p class="muted">आपकी टीम और Binary placement का सुरक्षित दृश्य यहाँ विकसित किया जाएगा।</p><div id="teamTree" class="empty-state">अभी कोई टीम सदस्य उपलब्ध नहीं है।</div></section>
+      <section id="giftsView" hidden class="panel page-panel"><h2>Gift Activity</h2><p class="muted">यहाँ गैर-नकद डिजिटल Gift activity का रिकॉर्ड दिखेगा।</p><div class="empty-state">अभी कोई Gift Activity नहीं है।</div></section>
+      <section id="profileView" hidden class="panel page-panel"><h2>My Profile</h2><p class="muted">Verified होने के बाद नाम बदलने की अनुमति Admin review के अधीन रखी जाएगी।</p><div class="detail-line"><span>Name</span><b id="profileName">—</b></div><div class="detail-line"><span>Email</span><b id="profileEmail">—</b></div><div class="detail-line"><span>User ID</span><b id="profileId">—</b></div><button class="secondary" id="logoutBtn">Logout</button></section>
+      <section id="adminView" hidden class="panel page-panel"><h2>Admin Panel</h2><p class="muted">Admin-only section. Access is controlled by Firebase rules and trusted backend claims, not by a client-side UID field.</p><div class="empty-state">Admin reporting modules will appear after secure server-side role setup.</div></section>
+    </main>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
