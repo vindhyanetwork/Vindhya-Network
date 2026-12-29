@@ -1,11 +1,10 @@
-// Paste the Firebase Web App config from Firebase Console here.
-// Never put a Firebase service-account private key in this file.
 export const firebaseConfig = {
-  apiKey: "PASTE_WEB_API_KEY",
+  apiKey: "AIzaSyBu8yS-huPoMgbNIsQwbVSmKRjocWjWjdY",
   authDomain: "vindhya-network.firebaseapp.com",
-  databaseURL: "PASTE_REALTIME_DATABASE_URL",
+  databaseURL: "https://vindhya-network-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "vindhya-network",
   storageBucket: "vindhya-network.firebasestorage.app",
-  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
-  appId: "PASTE_WEB_APP_ID"
+  messagingSenderId: "38684707057",
+  appId: "1:38684707057:web:9374c18bdc527efb1cc150",
+  measurementId: "G-J7T0Y9L05Y"
 };
