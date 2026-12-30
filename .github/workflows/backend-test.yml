@@ -1,0 +1,40 @@
+
+name: Backend Test
+
+on:
+  push:
+    branches:
+      - backend-development
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-test.yml"
+
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: backend
+        run: npm install
+
+      - name: Check backend files
+        working-directory: backend
+        run: |
+          node --check server.js
+          node --check config/firebase.js
+          node --check middleware/auth.js
+          node --check routes/index.js
+          node --check routes/health.js
+          node --check routes/status.js
+          
