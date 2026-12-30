@@ -1,4 +1,4 @@
-import admin from "firebase-admin";
+import admin from "../config/firebase.js";
 
 export async function requireAuth(req, res, next) {
   try {
