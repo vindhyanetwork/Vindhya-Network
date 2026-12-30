@@ -1,14 +1,14 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import { registerRoutes } from "./routes/index.js";
 
 const app = express();
 
 app.use(helmet());
+
 app.use(cors({
-  origin: [
-    "https://vindhyanetwork.github.io"
-  ]
+  origin: ["https://vindhyanetwork.github.io"]
 }));
 
 app.use(express.json({ limit: "20kb" }));
@@ -20,9 +20,7 @@ app.get("/", (req, res) => {
   });
 });
 
-app.get("/health", (req, res) => {
-  res.json({ status: "ok" });
-});
+registerRoutes(app);
 
 const PORT = process.env.PORT || 3000;
 
