@@ -307,6 +307,50 @@ $('forgotPasswordBtn').onclick=async()=>{
 };$('loginBtn').onclick=async()=>{error('');try{if(mode==='user'&&isSignupMode){const sponsorId=$('signupSponsorId').value.trim();const displayName=$('signupName').value.trim();if(!displayName)throw new Error('अपना नाम लिखें।');if(!sponsorId)throw new Error('अपने Sponsor की ID डालें।');if(!$('email').value.trim())throw new Error('Email डालें।');if($('password').value.length<6)throw new Error('Password कम से कम 6 अक्षर का होना चाहिए।');const sponsorCheck=await get(ref(db,'sponsorIdIndex/'+sponsorId.toUpperCase()));if(!sponsorCheck.exists())throw new Error('यह Sponsor ID नहीं मिली। कृपया जाँचें।');const u=await createUserWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);await set(ref(db,'profiles/'+u.user.uid),{name:displayName,email:u.user.email||'',updatedAt:Date.now()});await ensureSponsorIdForMember(u.user.uid);await attachSponsor(u.user.uid,sponsorId);await verifyAndEnter(u.user);}else{const u=await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);await verifyAndEnter(u.user)}}catch(e){error(e.message)}};
 async function attachSponsor(memberUid,sponsorId){const clean=sponsorId.trim().toUpperCase();if(!/^VN-[0-9]{6,}$/.test(clean))throw new Error('सही Sponsor ID डालें, जैसे VN-100001।');const idx=await get(ref(db,'sponsorIdIndex/'+clean));if(!idx.exists())throw new Error('यह Sponsor ID नहीं मिली। कृपया सही ID जाँचें।');const sponsorUid=String(idx.val());if(sponsorUid===memberUid)throw new Error('आप अपनी ही Sponsor ID इस्तेमाल नहीं कर सकते।');const existing=await get(ref(db,'users/'+memberUid));if(existing.exists()&&existing.child('sponsorUid').exists())throw new Error('आपके अकाउंट में Sponsor पहले से जुड़ा है।');const updates={};updates['users/'+memberUid]={sponsorUid,sponsorId:clean,createdAt:Date.now()};updates['networkMembers/'+sponsorUid+'/'+memberUid]={sponsorId:clean,joinedAt:Date.now()};await update(ref(db),updates)}
 async function loadMyNetwork(user){const snap=await get(ref(db,'networkMembers/'+user.uid));const list=$('networkList');list.innerHTML='';let count=0;if(snap.exists()){snap.forEach(ch=>{count++;const d=ch.val()||{};const el=document.createElement('div');el.className='item';el.textContent='Member UID: '+ch.key+' · Sponsor ID: '+(d.sponsorId||'—');list.appendChild(el)})}$('networkSummary').textContent=count?`आपके सीधे जुड़े सदस्य: ${count}`:'अभी आपके Sponsor Network में कोई सदस्य नहीं जुड़ा है।'}
+  async function loadSignupSponsorDetails(user) {
+  const nameBox = $('signupSponsorName');
+  const codeBox = $('signupSponsorCode');
+
+  nameBox.textContent = 'Not available';
+  codeBox.textContent = 'Not available';
+
+  try {
+    const memberSnap = await get(
+      ref(db, 'users/' + user.uid)
+    );
+
+    if (!memberSnap.exists()) return;
+
+    const memberData = memberSnap.val() || {};
+    const sponsorUid = memberData.sponsorUid;
+    const sponsorId = memberData.sponsorId;
+
+    if (!sponsorUid || !sponsorId) return;
+
+    const [profileSnap, publicSnap] = await Promise.all([
+      get(ref(db, 'profiles/' + sponsorUid)),
+      get(ref(db, 'publicSponsorNames/' + sponsorId))
+    ]);
+
+    const profileName = profileSnap.exists()
+      ? profileSnap.val().name
+      : '';
+
+    const publicName = publicSnap.exists()
+      ? publicSnap.val().name
+      : '';
+
+    nameBox.textContent =
+      profileName || publicName || 'Name unavailable';
+
+    codeBox.textContent = sponsorId;
+
+  } catch (e) {
+    console.warn('Signup Sponsor Details:', e);
+    nameBox.textContent = 'Loading failed';
+    codeBox.textContent = 'Loading failed';
+  }
+  }
 let sponsorPreviewTimer;async function previewSponsor(){const raw=$('signupSponsorId').value.trim().toUpperCase();$('sponsorPreview').hidden=true;if(!raw)return;try{if(!/^VN-[0-9]{6,}$/.test(raw))throw new Error('Sponsor ID का format सही नहीं है।');let pub=await get(ref(db,'publicSponsorNames/'+raw));let name=pub.exists()?String(pub.val()?.name||'').trim():'';let verified=pub.exists()&&pub.val()?.verified===true;if(!name){const ix=await get(ref(db,'sponsorIdIndex/'+raw));if(ix.exists()){const uid=String(ix.val());const profile=await get(ref(db,'profiles/'+uid));if(profile.exists())name=String(profile.val()?.name||'').trim();if(!name){const sr=await get(ref(db,'sponsorIds/'+uid));if(sr.exists())verified=sr.val()?.verified===true;}}}if(!name)throw new Error('Sponsor ID नहीं मिली या Sponsor का नाम उपलब्ध नहीं है।');$('sponsorPreview').textContent='Sponsor का नाम: '+name+' · '+raw+(verified?' ✓ Verified':'');$('sponsorPreview').hidden=false;}catch(e){$('sponsorPreview').textContent=e.message;$('sponsorPreview').hidden=false;}}$('signupSponsorId').addEventListener('input',()=>{clearTimeout(sponsorPreviewTimer);sponsorPreviewTimer=setTimeout(previewSponsor,350);});
 
 $('googleBtn').onclick=async()=>{error('');try{const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});if(mode==='user'&&isSignupMode&&!$('signupSponsorId').value.trim())throw new Error('Google Signup के लिए पहले Sponsor ID डालें।');const u=await signInWithPopup(auth,provider);const info=getAdditionalUserInfo(u);if(mode==='user'&&info?.isNewUser){if(!isSignupMode)throw new Error('पहले Sign Up चुनें और Sponsor ID डालें।');const sponsorId=$('signupSponsorId').value.trim();const sponsorCheck=await get(ref(db,'sponsorIdIndex/'+sponsorId.toUpperCase()));if(!sponsorCheck.exists())throw new Error('यह Sponsor ID नहीं मिली। कृपया सही ID जाँचें।');await set(ref(db,'profiles/'+u.user.uid),{name:$('signupName').value.trim()||u.user.displayName||'Member',email:u.user.email||'',updatedAt:Date.now()});await ensureSponsorIdForMember(u.user.uid);await attachSponsor(u.user.uid,sponsorId);}await verifyAndEnter(u.user)}catch(e){error(e.code==='auth/unauthorized-domain'?'यह वेबसाइट Firebase Authorized domains में जोड़ें।':e.code==='auth/popup-blocked'?'Google Login popup block हुआ। Browser में popup की अनुमति दें।':e.message)}};
