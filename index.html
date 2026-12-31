@@ -327,23 +327,17 @@ async function loadMyNetwork(user){const snap=await get(ref(db,'networkMembers/'
 
     if (!sponsorUid || !sponsorId) return;
 
-    const [profileSnap, publicSnap] = await Promise.all([
-      get(ref(db, 'profiles/' + sponsorUid)),
-      get(ref(db, 'publicSponsorNames/' + sponsorId))
-    ]);
+    const publicSnap = await get(
+  ref(db, 'publicSponsorNames/' + sponsorId)
+);
 
-    const profileName = profileSnap.exists()
-      ? profileSnap.val().name
-      : '';
+const publicName = publicSnap.exists()
+  ? String(publicSnap.val()?.name || '').trim()
+  : '';
 
-    const publicName = publicSnap.exists()
-      ? publicSnap.val().name
-      : '';
-
-    nameBox.textContent =
-      profileName || publicName || 'Name unavailable';
-
-    codeBox.textContent = sponsorId;
+nameBox.textContent = publicName || 'Name unavailable';
+codeBox.textContent = sponsorId;
+return;
 
   } catch (e) {
     console.warn('Signup Sponsor Details:', e);
