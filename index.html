@@ -308,7 +308,7 @@ for(let level=0;level<3;level++){
 
   chain.push(cursor);
 
-  const u=await get(ref(db,'users/'+cursor+'/sponserUid'));
+  const u=await get(ref(db,'users/'+cursor));
   cursor=u.exists()
     ? String(u.val()?.sponsorUid||'')
     : '';
