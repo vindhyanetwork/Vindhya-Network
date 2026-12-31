@@ -219,54 +219,6 @@ async function loadAdminCoinRequests(){const box=$('adminCoinRequests'),msg=$('a
 async function reviewCoinPayment(uid,id,d,approve,note){const msg=$('adminCoinMsg');msg.textContent='';try{if($('adminNav').dataset.allowed!=='yes')throw new Error('केवल Admin।');const reqRef=ref(db,'coinPaymentRequests/'+uid+'/'+id),fresh=await get(reqRef);if(!fresh.exists()||fresh.val().status!=='pending')throw new Error('यह request पहले ही process हो चुकी है।');if(approve){if(Number(d.amount)!==100||Number(d.coins)!==100)throw new Error('यह request fixed ₹100 / 100 Coins नियम से मेल नहीं खाती।');const utr=String(d.utr||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!utr)throw new Error('UTR उपलब्ध नहीं है।');const sponsorSnap=await get(ref(db,'sponsorIds/'+uid));if(!sponsorSnap.exists())throw new Error('Member की Sponsor ID Signup पर जारी होनी चाहिए। पहले Sponsor ID record जाँचें।');const sponsorId=sponsorSnap.val().id;const utrRef=ref(db,'coinUtrIndex/'+utr);const tx=await runTransaction(utrRef,v=>v===null?{uid,requestId:id,approvedAt:Date.now()}:undefined);if(!tx.committed)throw new Error('यह UTR पहले इस्तेमाल/Approve हो चुका है।');const balRef=ref(db,'coinBalances/'+uid);const balTx=await runTransaction(balRef,v=>({balance:Number(v?.balance||0)+100,updatedAt:Date.now()}));if(!balTx.committed)throw new Error('Coin balance update नहीं हुआ।');const verifiedAt=Date.now();const verifiedUpdates={};verifiedUpdates['sponsorIds/'+uid+'/verified']=true;verifiedUpdates['sponsorIds/'+uid+'/verifiedAt']=verifiedAt;verifiedUpdates['profiles/'+uid+'/verified']=true;verifiedUpdates['profiles/'+uid+'/verifiedAt']=verifiedAt;verifiedUpdates['publicSponsorNames/'+sponsorId+'/verified']=true;verifiedUpdates['publicSponsorNames/'+sponsorId+'/verifiedAt']=verifiedAt;verifiedUpdates['coinPaymentRequests/'+uid+'/'+id+'/status']='approved';verifiedUpdates['coinPaymentRequests/'+uid+'/'+id+'/reviewedAt']=verifiedAt;verifiedUpdates['coinPaymentRequests/'+uid+'/'+id+'/reviewedBy']=currentUser.uid;await update(ref(db),verifiedUpdates);await push(ref(db,'coinTransactions/'+uid),{type:'credit',coins:100,amount:100,utr,requestId:id,createdAt:verifiedAt,adminUid:currentUser.uid,reason:'payment_approval'});msg.textContent='Payment Approved — 100 Coins जोड़ दिए गए और '+sponsorId+' पर Blue Verified Tick लगा दिया गया।';}else{await update(reqRef,{status:'rejected',adminNote:String(note||'Payment verify नहीं हुआ।').slice(0,200),reviewedAt:Date.now(),reviewedBy:currentUser.uid});msg.textContent='Payment Reject कर दिया गया।';}await loadAdminCoinRequests();}catch(e){msg.textContent='Review नहीं हुआ: '+e.message;}}
 $('submitCoinPayment').onclick=submitCoinPayment;$('refreshCoinRequests').onclick=loadAdminCoinRequests;
 
-async function loadGiftRecipient(){
-  const input=$('giftRecipientId');
-  const name=$('giftRecipientName');
-
-  if(!currentUser || !input) return;
-
-  input.value='';
-  if(name) name.textContent='Sponsor लोड हो रहा है...';
-
-  try{
-    const memberSnap=await get(
-      ref(db,'users/'+currentUser.uid)
-    );
-
-    if(!memberSnap.exists()){
-      throw new Error('Signup Sponsor रिकॉर्ड नहीं मिला।');
-    }
-
-    const member=memberSnap.val()||{};
-    const sid=String(member.sponsorId||'')
-      .trim().toUpperCase();
-
-    if(!sid){
-      throw new Error('Sponsor ID उपलब्ध नहीं है।');
-    }
-
-    const snap=await get(
-      ref(db,'publicSponsorNames/'+sid)
-    );
-
-    if(!snap.exists()){
-      throw new Error('Sponsor का नाम रिकॉर्ड में नहीं मिला।');
-    }
-
-    const sponsor=snap.val()||{};
-
-    input.value=sid;
-
-    if(name){
-      name.textContent=(sponsor.name||'Sponsor')+' · '+sid;
-    }
-
-  }catch(e){
-    console.error('Gift Sponsor Error:',e);
-    if(name) name.textContent=e.message;
-  }
-      }
-  
 
 function isSundayNow(){return new Date().getDay()===0;}
 function weekStartMs(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d.getTime();}
